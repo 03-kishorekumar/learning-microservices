@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- =============================================
+         PARENT POM — learning-microservices
+         All child services inherit from this pom.
+         ============================================= -->
+
+    <groupId>com.learning</groupId>
+    <artifactId>learning-microservices</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+    <name>learning-microservices</name>
+    <description>Microservices Learning Lab — Parent POM</description>
+
+    <!-- =============================================
+         MODULES — Every service listed here.
+         Maven will build all modules together when
+         you run mvn install on the root folder.
+         ============================================= -->
+    <modules>
+        <module>discovery-server</module>
+        <module>config-server</module>
+<!--        <module>api-gateway</module>-->
+        <module>department-service</module>
+        <module>employee-service 2</module>
+        <module>notification-service 2</module>
+    </modules>
+
+    <!-- =============================================
+         SPRING BOOT PARENT
+         All Spring Boot starters use this version.
+         ============================================= -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.2.5</version>
+        <relativePath/>
+    </parent>
+
+    <!-- =============================================
+         GLOBAL PROPERTIES
+         Java version and Spring Cloud version defined
+         once here — all child modules inherit these.
+         ============================================= -->
+    <properties>
+        <java.version>17</java.version>
+        <spring-cloud.version>2023.0.1</spring-cloud.version>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <!-- =============================================
+         COMMON DEPENDENCIES
+         These dependencies are available to ALL child
+         services automatically — no need to re-declare.
+         ============================================= -->
+    <dependencies>
+
+        <!-- Lombok — removes boilerplate like getters/setters -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- Spring Boot Test — available in all services -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <!-- =============================================
+         DEPENDENCY MANAGEMENT — BOM IMPORTS
+         This section locks versions without adding
+         the dependency to every service. Child services
+         just declare the dependency without a version tag
+         and Maven resolves the right version from here.
+         ============================================= -->
+    <dependencyManagement>
+        <dependencies>
+
+            <!-- Spring Cloud BOM
+                 Without this, Eureka/Config Server/Gateway versions
+                 would conflict with Spring Boot 3. This BOM ensures
+                 all Spring Cloud dependencies use compatible versions. -->
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+        </dependencies>
+    </dependencyManagement>
+
+    <!-- =============================================
+         BUILD — PLUGIN MANAGEMENT
+         spring-boot-maven-plugin is inherited by all
+         child services, enabling mvn spring-boot:run
+         and fat JAR creation in each service.
+         ============================================= -->
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <configuration>
+                        <excludes>
+                            <exclude>
+                                <groupId>org.projectlombok</groupId>
+                                <artifactId>lombok</artifactId>
+                            </exclude>
+                        </excludes>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+
+</project>

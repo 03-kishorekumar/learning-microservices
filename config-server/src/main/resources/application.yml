@@ -1,0 +1,27 @@
+server:
+  port: 8888      # 8888 is the standard port for config server
+
+spring:
+  application:
+    name: config-server
+  profiles:
+    active: native    # native = read config from local filesystem
+  cloud:
+    config:
+      server:
+        native:
+          search-locations: classpath:/configurations     # where your config files live
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+

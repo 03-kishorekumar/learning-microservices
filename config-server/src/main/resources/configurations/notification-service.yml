@@ -1,0 +1,28 @@
+server:
+  port: 8083
+
+spring:
+#  This section contains all Kafka-related configuration.
+#  Spring Boot automatically reads these properties and configures Kafka Producer or Consumer.
+  kafka:
+#    Connect to the Kafka Broker running at localhost:9092
+    bootstrap-servers: localhost:9092
+#    this section configures Kafka Consumer.
+    consumer:
+#      This assigns consumer to Consumer Group and group name is "notification-group".
+      group-id: notification-group
+#      If this consumer has no previously stored offset,it start reading from earliest or latest message.
+#      earliest: Start from beginning of topic.
+#      latest: Only read new messages published after consumer joins.
+      auto-offset-reset: earliest
+#      Converts Kafka message key from bytes to String.
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+#      Converts Kafka message value from JSON bytes into Java object.
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+#      this section contains additional Kafka Consumer properties.
+      properties:
+        spring.json.trusted.packages: "*"
+        spring.json.use.type.headers: false
+
+
+#Spring creates ConsumerFactory,KafkaListenerContainerFactory,KafkaConsumer without writing code

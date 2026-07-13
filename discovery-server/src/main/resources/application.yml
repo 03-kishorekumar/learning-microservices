@@ -1,0 +1,15 @@
+server:
+  port: 8761  #  default and widely accepted port for Eureka Server
+
+spring:
+  application:
+    name: discovery-server
+
+eureka:
+  client:
+    register-with-eureka: false   # Do not register this application with another Eureka Server.
+    fetch-registry: false   # Registry means the list of all registered services.
+  server:
+    enable-self-preservation: false   # Makes service removal immediate during development
+  instance:
+    hostname: localhost   # Sets server's hostname

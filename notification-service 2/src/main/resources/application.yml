@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: notification-service
+  config:
+    import: optional:configserver:http://localhost:8888
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
+
+
+#        Without Kafka (tight coupling):
+#        employee-service → directly calls notification-service
+#        If notification-service is down → employee creation FAILS
+
+#        With Kafka (loose coupling):
+#        employee-service → drops event in Kafka topic → returns success immediately
+#        notification-service picks up event whenever it is ready
+#        If notification-service is down → event waits in Kafka → processed when service comes back up
