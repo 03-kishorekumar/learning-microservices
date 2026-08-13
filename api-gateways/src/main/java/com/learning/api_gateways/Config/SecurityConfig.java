@@ -10,6 +10,11 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
+import org.springframework.security.core.userdetails.MapReactiveUserDetailsService;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 
 
@@ -60,9 +65,49 @@ public class SecurityConfig
                         // .authenticated - user must be logged in (authenticated).It does not check role
                 )
                 .httpBasic(httpBasic -> httpBasic.disable())   // disable HTTP Basic authentication because using JWT
-                .formLogin(formLogin -> formLogin.disable())
+                .formLogin(formLogin -> formLogin.disable())    // disable Form login because using JWT
+                .build();   // Spring creates SecurityWebFilterChain object using all rules defined.
+    }
+
+    // In-memory users for learning purpose
+    // In real project these come from database
+    @Bean   // Create this object and keep it inside Spring Container
+    public MapReactiveUserDetailsService userDetailsService()   // MapReactiveUserDetailsService - stores user information in memory.
+    {   // UserDetails is Spring Security interface that represents information about user
+        UserDetails admin = User.builder()      // conveniently create user.
+                .username("admin")
+                .password(passwordEncoder().encode("admin123"))
+                .roles("ADMIN")
                 .build();
+
+        UserDetails user = User.builder()
+                .username("user")
+                .password(passwordEncoder().encode("user123"))
+                .roles("USER")
+                .build();
+
+        return new MapReactiveUserDetailsService(admin, user);
     }
 
 
+    @Bean
+    public PasswordEncoder passwordEncoder()
+    {
+        return new BCryptPasswordEncoder();
+    }
+
 }
+
+
+//Every request hits SecurityWebFilterChain FIRST
+
+//Request: POST /api/departments
+//        ↓
+//Filter Chain checks: does this path match any rule?
+//        ↓
+//Yes → POST /api/departments/** → hasRole("ADMIN")
+//        ↓
+// Does this request have ADMIN role in JWT?
+//        ↓
+// YES → forward to department-service
+// NO  → return 403 Forbidden

@@ -4,10 +4,12 @@ server:
 spring:
   cloud:
     gateway:
-      discovery:
-        locator:
-          enabled: true           # auto discover services from Eureka
-          lower-case-service-id: true
+      server:
+        webflux:
+          discovery:
+            locator:
+              enabled: true         # auto discovers from eureka
+              lower-case-service-id: true
 
 # JWT secret key — used to sign and verify tokens
 jwt:

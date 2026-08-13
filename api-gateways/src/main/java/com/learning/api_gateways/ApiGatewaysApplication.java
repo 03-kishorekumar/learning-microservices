@@ -18,3 +18,15 @@ public class ApiGatewaysApplication {
 	}
 
 }
+
+
+
+
+//		Startup Order
+//1. discovery-server    (8761)
+//2. config-server       (8888)
+//3. Kafka + Zookeeper   (9092 + 2181)
+//4. department-service  (8081)
+//5. employee-service    (8082)
+//6. notification-service(8083)
+//7. api-gateway         (8080)   ← always starts last
