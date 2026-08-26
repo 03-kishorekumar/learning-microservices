@@ -11,12 +11,12 @@ import org.springframework.context.annotation.Configuration;    // Spring scans 
 public class SwaggerConfig  // This class is for configuring Swagger/OpenAPI.
 {
     @Bean   // Execute this method and store its returned object as Spring Bean
-    public OpenAPI departmentServiceOpenAPI()
+    public OpenAPI employeeServiceOpenAPI()
     {
         return new OpenAPI()    // Creates new OpenAPI object.
                 .info(new Info()    // Creates new Info object.This object stores API metadata.
-                        .title("Department Service API")
-                        .description("REST API for Department Management")
+                        .title("Employee Service API")
+                        .description("REST API for Employee Management")
                         .version("1.0.0"));
     }
 

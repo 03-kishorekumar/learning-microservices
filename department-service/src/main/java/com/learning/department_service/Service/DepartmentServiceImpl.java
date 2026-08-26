@@ -37,7 +37,7 @@ public class DepartmentServiceImpl implements DepartmentService
     // If method name is wrong,compiler throws an error.
     @Override
     // if anything fails inside this method,entire DB operation is rolled back automatically
-    // // RuntimeException triggers automatic rollback
+    // RuntimeException triggers automatic rollback
     @Transactional
     public DepartmentResponseDto createDepartment(DepartmentRequestDto requestDto)
     {

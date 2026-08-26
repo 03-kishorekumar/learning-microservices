@@ -29,4 +29,6 @@ public class ApiGatewaysApplication {
 //4. department-service  (8081)
 //5. employee-service    (8082)
 //6. notification-service(8083)
-//7. api-gateway         (8080)   ← always starts last
+//7. task-service        (8084)
+//8. project-service     (8085)
+//9. api-gateway         (8080)   ← always starts last

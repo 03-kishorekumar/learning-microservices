@@ -30,6 +30,8 @@
         <module>department-service</module>
         <module>employee-service 2</module>
         <module>notification-service 2</module>
+        <module>task-service</module>
+        <module>project-service</module>
     </modules>
 
     <!-- =============================================
