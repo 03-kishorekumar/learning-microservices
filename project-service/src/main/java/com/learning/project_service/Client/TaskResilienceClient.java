@@ -8,8 +8,7 @@ import java.util.List;
 
 
 @FeignClient(
-        name = "task-service-resilience",       // different name to avoid bean conflict
-        url = "${task.service.url:http://task-service}",
+        name = "task-service",              // name of the service to call
         contextId = "taskResilienceClient"      // unique context ID — required when two FeignClients point to same service
 )
 public interface TaskResilienceClient

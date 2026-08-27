@@ -152,15 +152,13 @@ public class ProjectServiceImpl implements ProjectService
     // @Transactional(readOnly = true) — tells JPA this is read operation
     // JPA skips dirty checking (change detection) — better performance for reads
     @Transactional(readOnly = true)
-
     // another Resilience 4j feature. // If call fails, retry it according to configured retry policy given in application.yml file
-    @Retry(name = "taskResilienceRetry")
-
-    // fallbackMethod - If protected operation fails according to circuit-breaker configuration, execute this fallback method.
     @CircuitBreaker(
             name = "taskResilienceBreaker",
             fallbackMethod = "getProjectWithTasksResilienceFallback"
     )
+    @Retry(name = "taskResilienceRetry")
+    // fallbackMethod - If protected operation fails according to circuit-breaker configuration, execute this fallback method.
     public ProjectResponseDto getProjectWithTasksResilience(Long id) {
         log.info("=== RESILIENCE ENDPOINT ===");
         log.info("Fetching project with tasks (resilience) for id: {}", id);

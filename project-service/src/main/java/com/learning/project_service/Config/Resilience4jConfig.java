@@ -30,13 +30,6 @@ public class Resilience4jConfig
 
         Retry retry = retryRegistry.retry("taskResilienceRetry");
 
-        log.info(
-                "Retry '{}' loaded | maxAttempts={} | waitDuration={}",
-                retry.getName(),
-                retry.getRetryConfig().getMaxAttempts()
-//                retry.getRetryConfig().getWaitDuration()
-        );
-
         retry.getEventPublisher()
                 // listener runs whenever Resilience 4j performs retry.
                 .onRetry(event -> log.warn(

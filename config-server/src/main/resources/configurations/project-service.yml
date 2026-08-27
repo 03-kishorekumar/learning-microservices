@@ -71,9 +71,7 @@ resilience4j:
 
         # what exceptions count as failures
         recordExceptions:
-          - feign.FeignException
-          - java.io.IOException
-          - java.util.concurrent.TimeoutException
+          - java.lang.Exception     # record ALL exceptions as failures
 
   # Retry config
   retry:  # request failed so try it again.
@@ -103,8 +101,8 @@ resilience4j:
 
         # only retry on these exceptions
         retryExceptions:    # But if some completely different exception occurs it won't automatically be retried based on this configuration.
-          - feign.FeignException
           - feign.RetryableException
+          - feign.FeignException
           - java.io.IOException
 
   # Timeout config
