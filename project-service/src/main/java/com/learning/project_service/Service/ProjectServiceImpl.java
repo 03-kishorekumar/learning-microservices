@@ -15,16 +15,19 @@ package com.learning.project_service.Service;
 
 import com.learning.project_service.Client.TaskClient;
 import com.learning.project_service.Client.TaskResilienceClient;
-import com.learning.project_service.Dto.ProjectRequestDto;
-import com.learning.project_service.Dto.ProjectResponseDto;
-import com.learning.project_service.Dto.TaskResponseDto;
+import com.learning.project_service.Dto.*;
 import com.learning.project_service.Entity.Project;
 import com.learning.project_service.Exception.ProjectNotFoundException;
 import com.learning.project_service.Repository.ProjectRepository;
+import com.learning.project_service.Specification.ProjectSpecification;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.retry.annotation.Retry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
@@ -209,14 +212,83 @@ public class ProjectServiceImpl implements ProjectService
     }
 
 
+//    @Override
+//    @Transactional(readOnly = true)
+//    public List<ProjectResponseDto> getAllProjects() {
+//        return projectRepository.findAll()
+//                .stream()
+//                .map(p -> mapToDto(p, List.of()))
+//                .collect(Collectors.toList());
+//    }
+
+
+    // Basic Pagination + Sorting - No filtering — just page through all tasks
+    // sortDir determines Sort.Direction
+    // Pageable bundles page + size + sort together
+
+    // @Override means This method comes from interface.
     @Override
+    // @Transactional(readOnly = true) — tells JPA this is read operation
     @Transactional(readOnly = true)
-    public List<ProjectResponseDto> getAllProjects() {
-        return projectRepository.findAll()
-                .stream()
-                .map(p -> mapToDto(p, List.of()))
-                .collect(Collectors.toList());
+    public PagedResponse<ProjectResponseDto> getAllProjects(int page, int size,
+                                                            String sortBy, String sortDir)
+    {       // Spring Data pagination is 0-based.page = 0 → first page
+
+        log.info("Fetching projects - page:{} size:{} sortBy:{} sortDir:{}",
+                page, size, sortBy, sortDir);
+
+        // Build sort direction
+        // Spring Data takes care of translating entity property into appropriate database column according to JPA mapping.
+        Sort sort = sortDir.equalsIgnoreCase("asc")
+                ? Sort.by(sortBy).ascending()
+                : Sort.by(sortBy).descending();
+
+        // Pageable bundles page + size + sort into one object    // Pageable is Spring Data JPA interface
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        // Spring Data JPA handles the SQL:
+        // SELECT * FROM tasks ORDER BY sortBy LIMIT size OFFSET page*size
+        Page<Project> projectPage = projectRepository.findAll(pageable);
+
+        return buildPagedResponse(projectPage);
     }
+
+    // Pagination + Sorting + Filtering combined
+    // Uses Specification for dynamic WHERE clause
+    // Client can mix any combination of filters
+
+    // @Override means This method comes from interface.
+    @Override
+    // @Transactional(readOnly = true) — tells JPA this is read operation
+    @Transactional(readOnly = true)
+    public PagedResponse<ProjectResponseDto> getProjectsWithFilter(ProjectFilterDto filterDto)
+    {
+        log.info("Fetching projects with filter: status={}, name={}",
+                filterDto.getStatus(), filterDto.getProjectName());
+
+        // Build sort
+        // Spring Data takes care of translating entity property into appropriate database column according to JPA mapping.
+        Sort sort = filterDto.getSortDir().equalsIgnoreCase("asc")
+                ? Sort.by(filterDto.getSortBy()).ascending()
+                : Sort.by(filterDto.getSortBy()).descending();
+
+        // Pageable bundles page + size + sort into one object    // Pageable is Spring Data JPA interface
+        Pageable pageable = PageRequest.of(
+                filterDto.getPage(),
+                filterDto.getSize(),
+                sort);
+
+        // Build dynamic specification from filter criteria
+        ProjectSpecification specification = new ProjectSpecification(
+                filterDto.getProjectName(),
+                filterDto.getStatus());
+
+        Page<Project> projectPage = projectRepository.findAll(specification, pageable);
+
+        return buildPagedResponse(projectPage);
+    }
+
+
 
     @Override
     @Transactional
@@ -247,6 +319,28 @@ public class ProjectServiceImpl implements ProjectService
                 .description(project.getDescription())
                 .status(project.getStatus())
                 .tasks(tasks)
+                .build();
+    }
+
+    // Build PagedResponse from Spring's Page object
+    // Page<Project> → PagedResponse<ProjectResponseDto>
+
+    private PagedResponse<ProjectResponseDto> buildPagedResponse(Page<Project> projectPage) {
+        List<ProjectResponseDto> content = projectPage.getContent()
+                .stream()
+                .map(p -> mapToDto(p, List.of()))
+                .collect(Collectors.toList());
+
+        // Here specifying that content of PagedResponse is list of ProjectResponseDto objects
+        // <ProjectResponseDto> part is specifying type parameter of PagedResponse class
+        return PagedResponse.<ProjectResponseDto>builder()
+                .content(content)
+                .pageNumber(projectPage.getNumber())
+                .pageSize(projectPage.getSize())
+                .totalElements(projectPage.getTotalElements())
+                .totalPages(projectPage.getTotalPages())
+                .lastPage(projectPage.isLast())
+                .firstPage(projectPage.isFirst())
                 .build();
     }
 

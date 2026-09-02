@@ -1,6 +1,8 @@
 package com.learning.project_service.Controller;
 
 
+import com.learning.project_service.Dto.PagedResponse;
+import com.learning.project_service.Dto.ProjectFilterDto;
 import com.learning.project_service.Dto.ProjectRequestDto;
 import com.learning.project_service.Dto.ProjectResponseDto;
 import com.learning.project_service.Service.ProjectService;
@@ -59,11 +61,55 @@ public class ProjectController
         return ResponseEntity.ok(projectService.getProjectWithTasksResilience(id));
     }
 
+//    @GetMapping
+//    @Operation(summary = "Get all projects")
+//    public ResponseEntity<List<ProjectResponseDto>> getAllProjects()
+//    {
+//        return ResponseEntity.ok(projectService.getAllProjects());
+//    }
+
+    // Paginated + Sorted
+    // GET /api/projects?page=0&size=5&sortBy=projectName&sortDir=asc
     @GetMapping
-    @Operation(summary = "Get all projects")
-    public ResponseEntity<List<ProjectResponseDto>> getAllProjects()
+    // @Operation - provides description of API endpoint in Swagger UI
+    @Operation(summary = "Get all projects with Pagination and Sorting")
+    // Return HTTP response whose body contains paginated collection of ProjectResponseDto
+    public ResponseEntity<PagedResponse<ProjectResponseDto>> getAllProjects(     // ResponseEntity - returns HTTP status and body
+            // @RequestParam - Take parameter from URL and put its value into this Java variable.
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDir)
     {
-        return ResponseEntity.ok(projectService.getAllProjects());
+
+        return ResponseEntity.ok(
+                projectService.getAllProjects(page, size, sortBy, sortDir));
+    }
+
+
+    // Paginated + Sorted + Filtered
+    // GET /api/projects/filter?status=ACTIVE&projectName=launch&page=0&size=5
+    @GetMapping("/filter")
+    @Operation(summary = "Get projects with Filtering + Pagination + Sorting")
+    public ResponseEntity<PagedResponse<ProjectResponseDto>> getProjectsWithFilter(
+
+            @RequestParam(required = false) String projectName,
+            @RequestParam(required = false) String status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDir) {
+
+        ProjectFilterDto filterDto = ProjectFilterDto.builder()
+                .projectName(projectName)
+                .status(status)
+                .page(page)
+                .size(size)
+                .sortBy(sortBy)
+                .sortDir(sortDir)
+                .build();
+
+        return ResponseEntity.ok(projectService.getProjectsWithFilter(filterDto));
     }
 
     @PutMapping("/{id}")
