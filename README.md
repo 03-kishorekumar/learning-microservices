@@ -19,6 +19,11 @@
 - Retry
 - Timeout
 - Fallback
+- Spring Cache
+- JUnit 5
+- Mockito
+- MockMvc
+- H2
 - OpenAPI / Swagger
 - Spring Boot Actuator
 - Maven
@@ -46,60 +51,61 @@
 ## Architecture
 
 ```
-                         Client
-                           |
-                           v
-                +----------------------+
-                |      API Gateway      |
-                |  Spring Security/JWT  |
-                +----------+-----------+
-                           |
-                           v
-                 +--------------------+
-                 | Eureka Discovery   |
-                 |      Server        |
-                 +---------+----------+
-                           |
-          +----------------+----------------+
-          |                |                |
-          v                v                v
-   Employee Service  Department Service  Project Service
-                                             |
-                                             |
-                                      OpenFeign Client
-                                             |
-                                             v
-                                      Task Service
-                                             |
-                                      Resilience4j
-                                  +----------+----------+
-                                  |          |          |
-                                Retry   Circuit Breaker Timeout
-                                  |          |          |
-                                  +----------+----------+
-                                             |
-                                          Fallback
+                              Client
+                                |
+                                v
+                     +----------------------+
+                     |      API Gateway      |
+                     | Spring Security + JWT |
+                     |   Role Based Access   |
+                     +----------+-----------+
+                                |
+                                v
+                     +----------------------+
+                     |  Eureka Discovery    |
+                     |       Server         |
+                     +----------+-----------+
+                                |
+              +-----------------+------------------+
+              |                 |                  |
+              v                 v                  v
+      Employee Service   Department Service   Project Service
+              |                 |                  |
+              |                 |                  |
+              |                 |           OpenFeign Client
+              |                 |                  |
+              |                 |                  v
+              |                 |            Task Service
+              |                 |                  |
+              |                 |          +-------+-------+
+              |                 |          |               |
+              |                 |        Retry       Circuit Breaker
+              |                 |          |               |
+              |                 |          +-------+-------+
+              |                 |                  |
+              |                 |               Timeout
+              |                 |                  |
+              |                 |               Fallback
+              |                 |
+              |                 |
+              +-----------------+
+                       |
+                     Kafka
+                       |
+                       v
+             Notification Service
 
 
-                Config Server
-                     |
-        +------------+-------------+
-        |            |             |
-   Employee      Department     Project
-   Config         Config         Config
-                               
-                     |
-                   Task
-                  Config
-
-
-Employee Service
-       |
-       v
-     Kafka
-       |
-       v
-Notification Service
+                    Config Server
+                         |
+          +--------------+--------------+
+          |              |              |
+          v              v              v
+     Employee        Department       Project
+      Config           Config         Config
+                                         |
+                                         v
+                                    Task Config
 ```
 
 ---
@@ -110,6 +116,9 @@ Notification Service
 - Spring Security Authentication
 - Service Discovery using Eureka
 - Centralized Configuration using Config Server
+- Repository Queries — Derived Queries, JPQL @Query, Native Queries
+- DispatcherServlet + Interceptor
+- @Transactional + Rollback
 - REST communication using WebClient
 - Declarative REST communication using OpenFeign
 - OpenFeign fallback 
@@ -118,6 +127,8 @@ Notification Service
 - Resilience4j Timeout 
 - Resilience4j Fallback
 - Event-driven communication using Kafka
+- Pagination,Sorting and Filtering
+- JPA Specification
 - Global Exception Handling
 - Request validation
 - DTO-based API design
@@ -125,6 +136,12 @@ Notification Service
 - Health monitoring using Spring Boot Actuator
 - MySQL database integration 
 - Spring Data JPA
+- Unit Testing with JUnit 5
+- Controller Testing with @WebMvcTest
+- Repository Testing with @DataJpaTest
+- Integration Testing with @SpringBootTest
+- HTTP Endpoint Testing with MockMvc
+- Mockito-Based Mocking and Unit Testing
 
 ---
 

@@ -31,7 +31,6 @@ public class DepartmentController
     {    // ResponseEntity - returns HTTP status and body    // @RequestBody - Converts JSON into Java object.
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(departmentService.createDepartment(departmentRequestDto));
-
     }
 
     @GetMapping("/{id}")

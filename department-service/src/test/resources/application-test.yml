@@ -1,0 +1,18 @@
+spring:
+  # database is in-memory H2 database, so data will be lost after application is stopped
+  datasource:
+    # URL of H2 database
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1
+    # Driver class used to connect to database
+    driver-class-name: org.h2.Driver
+    username: root
+    password: root123
+  jpa:
+    # Hibernate configuration
+    hibernate:
+      # Automatically create and drop database schema application startup and shutdown
+      ddl-auto: create-drop
+    # Database platform used by Hibernate
+    database-platform: org.hibernate.dialect.H2Dialect
+  config:
+    import: ""    # disable config server during tests
